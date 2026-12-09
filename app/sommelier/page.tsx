@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useCellar } from '@/components/CellarSession';
 import { Wine } from '@/types/wine';
@@ -79,7 +80,7 @@ export default function SommelierPage() {
         <p className="eyebrow">{isPortugueseMode ? 'SEU SOMMELIER PESSOAL' : 'YOUR SOMMELIER, ON CALL'}</p>
         <h1>{isPortugueseMode ? 'O que vai bem com hoje?' : 'What pairs with today?'}</h1>
         <p>{isPortugueseMode ? 'Conte sobre o prato, a ocasião ou seu humor. Vamos encontrar a garrafa certa na sua adega.' : 'Tell us about the meal, the occasion, or your mood. We’ll find a bottle from your cellar to match.'}</p>
-        <a href="/my-palate" className="text-button" style={{ marginTop: 16, color: 'var(--burgundy)' }}>{isPortugueseMode ? 'Meu paladar · preferências e diário' : 'My palate · preferences & journal'}</a>
+        <Link href="/my-palate" className="text-button" style={{ marginTop: 16, color: 'var(--burgundy)' }}>{isPortugueseMode ? 'Meu paladar · preferências e diário' : 'My palate · preferences & journal'}</Link>
       </header>
 
       <main className="max-w-5xl">
