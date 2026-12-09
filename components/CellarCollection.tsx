@@ -10,6 +10,7 @@ import AddParticipantsDialog from './AddParticipantsDialog';
 import TastingDialog from './TastingDialog';
 import CellarPeopleDialog from './CellarPeopleDialog';
 import CellarStorageDialog from './CellarStorageDialog';
+import type { ShelfLevel } from '@/lib/shelf-order';
 import type { Wine, WineFilters, WineFormData } from '@/types/wine';
 import { getMaturity, selectWines, styleFamily, type Maturity, type WineSort, type WineSortKey } from '@/utils/cellar';
 import BottlePortrait from './BottlePortrait';
@@ -35,6 +36,7 @@ export interface CellarCollectionProps {
   storage: CellarStorage;
   onSaveFridge: (input: FridgeInput) => Promise<void>;
   onDeleteFridge: (id: string) => Promise<void>;
+  onArrange?: (levels: ShelfLevel[]) => Promise<void>;
   cellarName?: string;
   cellarId?: string;
   mode?: 'cellar' | 'journal';
@@ -81,7 +83,7 @@ function WineActions({ wine, locale, onView, onEdit, onDrink, onDelete, onPartic
   </div>;
 }
 
-export default function CellarCollection({ wines, cellarName, cellarId, mode = 'cellar', locale = 'en', loading = false, error, onRetry, onAdd, onUpdate, onDelete, onConsume, people, isOwner, onReview, onAddPerson, onAddParticipants, storage, onSaveFridge, onDeleteFridge }: CellarCollectionProps) {
+export default function CellarCollection({ wines, cellarName, cellarId, mode = 'cellar', locale = 'en', loading = false, error, onRetry, onAdd, onUpdate, onDelete, onConsume, people, isOwner, onReview, onAddPerson, onAddParticipants, storage, onSaveFridge, onDeleteFridge, onArrange }: CellarCollectionProps) {
   const pt = locale === 'pt';
   const journal = mode === 'journal';
   const year = new Date().getFullYear();
@@ -229,7 +231,7 @@ export default function CellarCollection({ wines, cellarName, cellarId, mode = '
     {postcardWine && <TastingPostcardDialog key={`${badgeScope}:${postcardWine.id}`} wine={postcardWine} locale={locale} cellarId={cellarId} onClose={() => setPostcard(null)} />}
     {sharing && <AddParticipantsDialog wine={sharing} people={people} locale={locale} onSave={saveParticipants} onClose={() => setSharing(null)} />}
     {reviewing && <PersonalReviewDialog wine={reviewing} locale={locale} onSave={saveReview} onClose={() => setReviewing(null)} />}
-    {storageOpen && isOwner && <CellarStorageDialog storage={storage} wines={wines} locale={locale} onSave={onSaveFridge} onDelete={onDeleteFridge} onClose={() => setStorageOpen(false)} />}
+    {storageOpen && isOwner && <CellarStorageDialog storage={storage} wines={wines} locale={locale} onSave={onSaveFridge} onDelete={onDeleteFridge} onArrange={onArrange} onClose={() => setStorageOpen(false)} />}
     {peopleOpen && isOwner && <CellarPeopleDialog people={people} locale={locale} onAdd={onAddPerson} onClose={() => setPeopleOpen(false)} />}
     {adding === 'choose' && <CellarDialog title={pt ? 'Adicione uma nova história' : 'Add a new story'} onClose={() => setAdding(null)}><p className="eyebrow">{pt ? 'ESPAÇO PARA UMA DESCOBERTA' : 'ROOM FOR A NEW DISCOVERY'}</p><h2>{pt ? 'Um vinho para sua coleção.' : 'A bottle for your collection.'}</h2><p className="dialog-description">{journal ? (pt ? 'Registre um vinho que você apreciou fora da adega.' : 'Remember a wine you enjoyed beyond your cellar.') : (pt ? 'Como você gostaria de adicionar seu vinho?' : 'How would you like to add your wine?')}</p><div className="add-options"><button onClick={() => setAdding('scan')}><Camera size={25} /><strong>{pt ? 'Fotografe o rótulo' : 'Scan a label'}</strong><span>{pt ? 'Deixe a IA preencher os detalhes.' : 'Let AI take care of the details.'}</span><ArrowUpRight size={17} /></button><button onClick={() => setAdding('manual')}><Edit3 size={24} /><strong>{pt ? 'Adicione à mão' : 'Add it yourself'}</strong><span>{pt ? 'Preencha os detalhes do seu vinho.' : 'Enter the details of your bottle.'}</span><ArrowUpRight size={17} /></button></div></CellarDialog>}
     {editing && <WineModal storage={storage} onManageStorage={isOwner ? () => setStorageOpen(true) : undefined} wine={editing} isOpen onClose={() => setEditing(null)} onSave={saveWine} mode="edit" locale={locale} />}

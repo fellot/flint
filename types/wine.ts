@@ -32,6 +32,7 @@ export interface Wine {
   participants?: { id: string; name: string }[];
   price: number | null;
   location: string;
+  shelfPosition?: number | null; // Order within a fridge level; null means alphabetical after ordered wines.
   quantity: number;
   technical_sheet?: string;
   bottle_image?: string;

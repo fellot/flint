@@ -76,7 +76,7 @@ export function rowToWine(row: WineRow): Wine {
     style: row.style, grapes: row.grapes, status: row.status, consumedDate: row.consumed_date,
     notes: row.notes, rating: row.rating === null ? null : Number(row.rating),
     criticRating, criticRatings,
-    price: row.price === null ? null : Number(row.price), location: row.location, quantity: row.quantity,
+    price: row.price === null ? null : Number(row.price), location: row.location, shelfPosition: row.shelf_position ?? null, quantity: row.quantity,
     technical_sheet: row.technical_sheet_url ?? undefined, bottle_image: row.bottle_image_url ?? undefined,
     fromCellar: row.from_cellar, coravin: row.coravin, coravinDate: row.coravin_date,
   };

@@ -1070,3 +1070,32 @@ summary::-webkit-details-marker { display: none; }
   .wine-detail .detail-actions { position: sticky; bottom: -24px; z-index: 2; margin: 20px -22px -24px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: #fffaf7; border-top: 1px solid var(--line); box-shadow: 0 -8px 18px #fffaf7; }
   .wine-detail .detail-actions .flint-button { flex: 1 1 auto; justify-content: center; }
 }
+/* Fridge levels: wines as draggable bottle groups with a name tooltip. */
+.fridge-card { overflow: visible; }
+.fridge-shelf { align-items: center; padding-block: 6px; }
+.fridge-shelf.is-drop-target { background: #f7ece9; }
+.fridge-shelf .shelf-count { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.fridge-shelves .shelf-bottles { flex-wrap: wrap; overflow: visible; gap: 4px; align-items: center; padding-top: 0; min-height: 30px; }
+.shelf-slot { display: contents; }
+.shelf-wine { --bottle: #6b3042; --label: #e4cfb3; position: relative; display: inline-flex; align-items: flex-end; gap: 3px; padding: 6px 5px 4px; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.shelf-wine.style-white { --bottle: #a59a4f; --label: #f3ecd2; }
+.shelf-wine.style-sparkling { --bottle: #5b6b45; --label: #efe6c4; }
+.shelf-wine.style-rose { --bottle: #c46f7e; --label: #f7e3e1; }
+.shelf-wine.style-sweet { --bottle: #9a6a2a; --label: #f2e0bd; }
+.shelf-wine.style-orange { --bottle: #b56a32; --label: #f4e1c9; }
+.shelf-wine:hover, .shelf-wine.is-selected { background: #f1e1e3; }
+.shelf-wine:focus-visible { outline-offset: 1px; }
+.shelf-wine:disabled { cursor: default; opacity: 1; }
+.fridge-shelves .shelf-wine i { position: relative; display: block; width: 10px; height: 22px; flex-shrink: 0; border-radius: 4px 4px 2px 2px; background: linear-gradient(to bottom, var(--bottle) 40%, var(--label) 40%, var(--label) 72%, var(--bottle) 72%); }
+.fridge-shelves .shelf-wine i::before { content: ''; position: absolute; width: 4px; height: 5px; background: var(--bottle); left: 3px; top: -3px; border-radius: 1px; }
+.shelf-wine small { font-size: 10px; color: var(--muted); margin-left: 2px; }
+.shelf-wine.is-dragged { opacity: .35; }
+.shelf-tip { position: absolute; z-index: 30; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #3b1a24; color: #fbefe9; font-size: 11px; line-height: 1.4; text-align: left; box-shadow: 0 6px 16px #2a0f1a33; pointer-events: none; opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s; }
+.shelf-tip b { display: block; font-weight: 600; font-size: 12px; }
+.shelf-wine:hover .shelf-tip, .shelf-wine.is-selected .shelf-tip, .shelf-wine:focus-visible .shelf-tip { opacity: 1; transform: none; }
+.fridge-shelves.is-dragging .shelf-tip { opacity: 0 !important; }
+.fridge-shelves.is-dragging, .fridge-shelves.is-dragging .shelf-wine { cursor: grabbing; }
+.shelf-drop-marker { width: 3px; height: 28px; border-radius: 2px; background: var(--burgundy); margin-inline: 1px; }
+.shelf-empty { font-size: 10px; color: #b4a0a4; }
+.shelf-ghost { position: fixed; z-index: 200; transform: translate(12px, -50%); padding: 6px 10px; border-radius: 6px; background: var(--burgundy); color: white; font-size: 12px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 8px 20px #48122140; }
+@media (prefers-reduced-motion: reduce) { .shelf-tip { transition: none; } }
