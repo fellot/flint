@@ -6,29 +6,40 @@ import type { Wine, WineFormData } from '@/types/wine';
 import { readResponse } from '@/lib/client-api';
 import { sanitizeWinePayload } from '@/utils/sanitizeWine';
 
+// Last loaded cellar per data source. Pages that switch with client-side navigation show this
+// at once and refresh it quietly in the background. Sign-out and cellar switches reload the page,
+// which clears it.
+type InventorySnapshot = { wines: Wine[]; people: Person[]; storage: CellarStorage; isOwner: boolean };
+const inventoryCache = new Map<string, InventorySnapshot>();
+
 export function useWineInventory(dataSource: string) {
-  const [wines, setWines] = useState<Wine[]>([]);
-  const [people, setPeople] = useState<Person[]>([]);
-  const [storage, setStorage] = useState<CellarStorage>({ fridges: [], locations: [] });
-  const [isOwner, setIsOwner] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const cached = inventoryCache.get(dataSource);
+  const [wines, setWines] = useState<Wine[]>(cached?.wines ?? []);
+  const [people, setPeople] = useState<Person[]>(cached?.people ?? []);
+  const [storage, setStorage] = useState<CellarStorage>(cached?.storage ?? { fridges: [], locations: [] });
+  const [isOwner, setIsOwner] = useState(cached?.isOwner ?? false);
+  const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let disposed = false;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
-    setLoading(true);
+    const quiet = inventoryCache.has(dataSource) && revision === 0;
+    if (!quiet) setLoading(true);
     setError('');
     Promise.all([
       fetch(`/api/wines?dataSource=${encodeURIComponent(dataSource)}`, { signal: controller.signal, cache: 'no-store' }).then(response => readResponse<Wine[]>(response)),
       fetch(`/api/cellar/people?dataSource=${encodeURIComponent(dataSource)}`, { signal: controller.signal, cache: 'no-store' }).then(response => readResponse<{ people: Person[]; isOwner: boolean }>(response)),
       fetch(`/api/cellar/storage?dataSource=${encodeURIComponent(dataSource)}`, { signal: controller.signal, cache: 'no-store' }).then(response => readResponse<CellarStorage>(response)),
     ]).then(([data, roster, storageData]) => { if (!disposed) { setWines(data); setPeople(roster.people); setIsOwner(roster.isOwner); setStorage(storageData); } })
-      .catch(error => { if (!controller.signal.aborted) setError(error.message || 'Unable to load your wines.'); else if (!disposed) setError('Loading took too long. Please try again.'); })
+      .catch(error => { if (quiet) return; if (!controller.signal.aborted) setError(error.message || 'Unable to load your wines.'); else if (!disposed) setError('Loading took too long. Please try again.'); })
       .finally(() => { clearTimeout(timeout); if (!disposed) setLoading(false); });
     return () => { disposed = true; clearTimeout(timeout); controller.abort(); };
   }, [dataSource, revision]);
+  useEffect(() => {
+    if (!loading && !error) inventoryCache.set(dataSource, { wines, people, storage, isOwner });
+  }, [dataSource, loading, error, wines, people, storage, isOwner]);
   const endpoint = useCallback((id: string, suffix = '') => `/api/wines/${encodeURIComponent(id)}${suffix}?dataSource=${encodeURIComponent(dataSource)}`, [dataSource]);
   const onAdd = async (wine: WineFormData) => {
     const response = await fetch('/api/wines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...sanitizeWinePayload(wine), dataSource }) });
@@ -41,7 +52,11 @@ export function useWineInventory(dataSource: string) {
     setWines(previous => previous.map(item => item.id === saved.id ? saved : item));
   };
   const onDelete = async (id: string) => {
-    await readResponse(await fetch(endpoint(id), { method: 'DELETE' }));
+    // Drop it from the cache first: the delete may finish after this page has unmounted.
+    const snapshot = inventoryCache.get(dataSource);
+    if (snapshot) inventoryCache.set(dataSource, { ...snapshot, wines: snapshot.wines.filter(item => item.id !== id) });
+    // keepalive lets a delete committed while the page is closing still reach the server.
+    await readResponse(await fetch(endpoint(id), { method: 'DELETE', keepalive: true }));
     setWines(previous => previous.filter(item => item.id !== id));
   };
   const onConsume = async (wine: Wine, input: TastingInput) => {

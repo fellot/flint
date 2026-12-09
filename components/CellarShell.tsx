@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, Check, ChevronDown, Compass, Heart, Library, LayoutGrid, LogOut, MapPin, Menu, Settings, Sparkles, Users, Wine, X } from 'lucide-react';
 import type { Cellar } from '@/types/database';
@@ -85,12 +86,12 @@ export default function CellarShell({ children, pathname, cellar, cellars, email
     <a className="flint-skip" href="#main-content">{pt ? 'Ir para o conteúdo' : 'Skip to content'}</a>
     <aside ref={sidebar} className={`flint-sidebar ${menuOpen ? 'is-open' : ''}`}>
       <button className="mobile-sidebar-close icon-button" onClick={() => setMenuOpen(false)} aria-label={pt ? 'Fechar navegação' : 'Close navigation'}><X size={18} /></button>
-      <a href="/" className="flint-brand" aria-label="Flint Cellar"><FlintMark /><span>flint<span className="brand-period">.</span><small>THE PERSONAL CELLAR</small></span></a>
+      <Link href="/" className="flint-brand" aria-label="Flint Cellar"><FlintMark /><span>flint<span className="brand-period">.</span><small>THE PERSONAL CELLAR</small></span></Link>
       <p className="sidebar-label">{pt ? 'SEU ESPAÇO' : 'THE COLLECTION'}</p>
       <nav aria-label={pt ? 'Navegação principal' : 'Main navigation'}>
         {navigation.map(({ href, label, icon: Icon }, index) => <div key={href}>
           {index === 2 && <p className="sidebar-label discover-label">{pt ? 'DESCUBRA' : 'BEYOND THE CELLAR'}</p>}
-          <a href={href} onClick={() => setMenuOpen(false)} className={`sidebar-link ${pathname === href ? 'active' : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={18} strokeWidth={1.5} /><span>{label}</span>{pathname === href && <span className="nav-active-dot" />}</a>
+          <Link href={href} onClick={() => setMenuOpen(false)} className={`sidebar-link ${pathname === href ? 'active' : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={18} strokeWidth={1.5} /><span>{label}</span>{pathname === href && <span className="nav-active-dot" />}</Link>
         </div>)}
       </nav>
       <div className="sidebar-note"><span className="sidebar-vintage-mark" aria-hidden="true"><Wine size={29} strokeWidth={1} /></span><p>{pt ? 'A vida é curta.\nAbra o vinho.' : 'Life is short.\nOpen the good one.'}</p><span>{pt ? 'NOTAS DA ADEGA · FLINT' : 'CELLAR NOTES · FLINT'}</span></div>
@@ -108,7 +109,7 @@ export default function CellarShell({ children, pathname, cellar, cellars, email
                 <button type="button" disabled={pending} onClick={() => openManagement(cellarActions.storage)}><MapPin size={15} />{pt ? 'Adegas' : 'Wine fridges'}</button>
                 <button type="button" disabled={pending} onClick={() => openManagement(cellarActions.people)}><Users size={15} />{pt ? 'Pessoas' : 'People'}</button>
               </div>}
-              {cellar && <a href="/my-palate" className="account-palate-link"><Heart size={15} />{pt ? 'Meu paladar' : 'My palate'}</a>}
+              {cellar && <Link href="/my-palate" className="account-palate-link" onClick={() => { if (accountMenu.current) accountMenu.current.open = false; }}><Heart size={15} />{pt ? 'Meu paladar' : 'My palate'}</Link>}
               <button type="button" className="account-configuration" disabled={pending} onClick={() => openManagement(() => { setAvatarSaved(false); setConfigurationOpen(true); })}><Settings size={15} />{pt ? 'Configurações' : 'Configuration'}</button>
               <button disabled={pending} onClick={onSignOut}><LogOut size={15} />{pt ? 'Sair' : 'Sign out'}</button></div>
           </details>
@@ -116,7 +117,7 @@ export default function CellarShell({ children, pathname, cellar, cellars, email
       </header>
       {error && <div role="alert" className="flint-alert shell-alert">{error}</div>}
       <div id="main-content">{children}</div>
-      <footer className="flint-footer"><span>flint<span className="brand-period">.</span></span><p>{pt ? 'Colecione momentos. Saboreie histórias.' : 'Collect moments. Savor stories.'}</p><a href="/wine-trivia">{pt ? 'Algo para descobrir' : 'Something to discover'}<ArrowUpRight size={14} /></a></footer>
+      <footer className="flint-footer"><span>flint<span className="brand-period">.</span></span><p>{pt ? 'Colecione momentos. Saboreie histórias.' : 'Collect moments. Savor stories.'}</p><Link href="/wine-trivia">{pt ? 'Algo para descobrir' : 'Something to discover'}<ArrowUpRight size={14} /></Link></footer>
     </div>
     {configurationOpen && <AccountConfigurationDialog pt={pt} onClose={closeConfiguration} onSaved={() => { closeConfiguration(); setAvatarSaved(true); }} />}
     {avatarSaved && <div className="flint-toast" role="status"><Check size={17} />{pt ? 'Sua companhia está pronta. Avatar salvo.' : 'Good company, sorted. Avatar saved.'}<button type="button" onClick={() => setAvatarSaved(false)} aria-label={pt ? 'Dispensar notificação' : 'Dismiss notification'}><X size={15} /></button></div>}

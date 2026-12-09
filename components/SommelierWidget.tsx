@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Wine } from '@/types/wine';
 import { useCellar } from './CellarSession';
@@ -177,7 +178,7 @@ export default function SommelierWidget({ isOpen, onClose, wines, locale = 'en' 
 
         {/* Input */}
         <div className="sommelier-chat-composer bg-white border-t border-gray-100 px-3 py-3">
-          <a href="/my-palate" className="block text-xs text-[#851c38] mb-2">{isPT ? 'Meu paladar · preferências e diário' : 'My palate · preferences & journal'}</a>
+          <Link href="/my-palate" className="block text-xs text-[#851c38] mb-2">{isPT ? 'Meu paladar · preferências e diário' : 'My palate · preferences & journal'}</Link>
           <div className="flex items-center space-x-2 bg-gray-50 rounded-xl px-3 py-1 border border-gray-200 focus-within:border-[#722F37]/40 focus-within:ring-2 focus-within:ring-[#722F37]/10 transition-all">
             <textarea
               ref={inputRef}

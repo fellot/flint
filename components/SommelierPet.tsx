@@ -4,11 +4,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useSommelierAvatar } from './SommelierAvatarContext';
 
 type Position = { x: number; y: number };
-const size = { width: 96, height: 128 };
+// Matches the CSS: a large figure on wider screens, a 60px round button on phones.
+const fullSize = { width: 96, height: 128 };
+const phoneSize = { width: 60, height: 60 };
+const petSize = () => window.matchMedia('(max-width: 760px)').matches ? phoneSize : fullSize;
 const margin = 12;
 const storageKey = 'flint.sommelier-pet.position.v1';
 
 function bounds() {
+  const size = petSize();
   return { x: Math.max(margin, document.documentElement.clientWidth - size.width - margin), y: Math.max(margin, document.documentElement.clientHeight - size.height - margin) };
 }
 function clamp(position: Position): Position {

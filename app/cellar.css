@@ -29,8 +29,10 @@ button:disabled { cursor: wait; opacity: .55; }
 .live-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #967b80; flex-shrink: 0; }
 .flint-main { margin-left: 218px; min-width: 0; }
 /* In table view the document grows with the columns; only the page scrolls. */
-.flint-main:has(.compact-collection) { min-width: min-content; }
-.collection-page.compact-collection { max-width: none; min-width: min-content; }
+@media (min-width: 761px) {
+  .flint-main:has(.compact-collection) { min-width: min-content; }
+  .collection-page.compact-collection { max-width: none; min-width: min-content; }
+}
 .flint-topbar { height: 79px; margin: 0 44px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 11px; }
 .topbar-path, .topbar-account { display: flex; align-items: center; gap: 19px; }
 .topbar-brand { font: 20px var(--serif); letter-spacing: -1px; }
@@ -980,3 +982,91 @@ summary::-webkit-details-marker { display: none; }
 .ritual-evidence ul { margin-top: 8px; }
 
 .journal-palate-link { margin: 0 0 20px; font-size: 13px; color: var(--burgundy); white-space: normal; }
+
+/* Phone list view: each table row becomes a compact, tappable card so the page never grows wider than the screen. */
+.sort-select-phone { display: none; }
+@media (max-width: 760px) {
+  .sort-select-phone { display: flex; }
+  .collection-toolbar .sort-select select { min-height: 40px; font-size: 13px; }
+  .compact-collection .table-sort-hint { display: none; }
+  .compact-table-frame { border: 0; background: transparent; }
+  .compact-wine-table { min-width: 0; display: block; background: transparent; }
+  .compact-wine-table thead { display: none; }
+  .compact-wine-table tbody { display: grid; gap: 8px; }
+  .compact-wine-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0; row-gap: 4px; padding: 10px 6px 12px 10px; border: 1px solid #eadcdc; border-radius: 10px; background: #fffdfa; }
+  .compact-wine-table tbody tr td, .compact-wine-table tbody tr:nth-child(even) td, .compact-wine-table tbody tr:hover td { background: transparent; border: 0; height: auto; padding: 0; }
+  .compact-wine-table td.table-wine-name { order: 0; flex: 1 1 calc(100% - 124px); min-width: 0; width: auto; max-width: none; }
+  .compact-wine-table td.table-wine-name strong { font-size: 15px; -webkit-line-clamp: 2; }
+  .compact-wine-table td.table-wine-name .bottle-portrait { width: 30px; height: 44px; }
+  .compact-wine-table td.table-actions { order: 1; flex: 0 0 auto; align-self: flex-start; }
+  .compact-wine-table td.table-score { order: 2; flex: 0 0 auto; margin-left: 40px; margin-right: 8px; }
+  .compact-wine-table td.table-origin, .compact-wine-table td.table-vintage, .compact-wine-table td.table-qty, .compact-wine-table td.table-location, .compact-wine-table td.table-window, .compact-wine-table td.table-critic { order: 3; flex: 0 0 auto; font-size: 12px; color: #6d585d; min-width: 0; max-width: none; }
+  .compact-wine-table td.table-origin { margin-left: 40px; }
+  .compact-wine-table td.table-score + td.table-origin { margin-left: 0; }
+  .compact-wine-table td.table-origin small { display: none; }
+  .compact-wine-table td.table-origin > span { color: #6d585d; }
+  .compact-wine-table :is(td.table-vintage, td.table-qty, td.table-location, td.table-window)::before { content: '·'; margin: 0 6px; color: #b9a3a6; }
+  .compact-wine-table td.table-qty::after { content: ' ' attr(data-unit); }
+  .compact-wine-table td.table-critic { margin-left: 8px; }
+  .compact-wine-table td.table-comment { order: 4; flex: 1 1 100%; margin-left: 40px; font-size: 12px; }
+  .compact-wine-table td.table-comment button { text-align: left; color: #6d585d; }
+  .compact-wine-table :is(td.table-style, td.table-peak, td.table-participants) { display: none; }
+  .journal-page .compact-wine-table td.table-qty { display: none; }
+  .compact-wine-table .table-row-actions { gap: 4px; }
+  .compact-wine-table td.table-actions { display: flex; justify-content: flex-end; }
+}
+@media (max-width: 760px) {
+  .collection-page:not(.journal-page) .compact-wine-table td.table-window { display: none; }
+}
+/* Row actions: a labelled primary action plus a ⋯ menu (delete lives there, with Undo instead of a confirm pop-up). */
+.table-row-actions { align-items: center; gap: 4px; }
+.table-row-actions .table-primary-action { width: auto; display: inline-flex; gap: 5px; padding: 0 9px; height: 28px; border: 1px solid #e3cfd5; border-radius: 999px; font-size: 11px; color: var(--burgundy); white-space: nowrap; }
+.table-row-actions .table-primary-action:hover { background: #f4e4e8; }
+.table-more summary { border-left: 0; width: 28px; height: 28px; border-radius: 4px; cursor: pointer; list-style: none; }
+.table-more summary::-webkit-details-marker { display: none; }
+.table-more summary:hover { background: #eed2db; }
+.table-more .wine-more-menu { right: 0; width: 200px; }
+.table-row-actions .table-more .wine-more-menu > :is(button, a) { display: flex; align-items: center; gap: 8px; width: 100%; height: auto; padding: 10px; font-size: 12px; color: var(--ink); border-radius: 4px; }
+.table-row-actions .table-more .wine-more-menu > .delete-action { color: #924354; }
+.table-more .delete-action { border-top: 1px solid var(--line); margin-top: 4px; }
+.flint-toast .toast-undo { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .compact-wine-table td.table-actions { min-width: 0; }
+  .compact-wine-table td.table-wine-name { flex-basis: calc(100% - 132px); }
+  .compact-wine-table td.table-wine-name > button > span { min-width: 0; overflow-wrap: anywhere; }
+  .compact-wine-table .table-row-actions .table-primary-action { height: 36px; padding: 0 12px; font-size: 13px; }
+  .compact-wine-table .table-more summary { width: 36px; height: 36px; }
+  .compact-wine-table td.table-critic:has(.critic-scores-empty) { display: none; }
+  .compact-wine-table td.table-location { flex-basis: calc(100% - 40px); margin-left: 40px; }
+  .compact-wine-table td.table-location::before { content: none; }
+}
+/* Phones: a shorter masthead so the first bottles show on the first screen. */
+@media (max-width: 760px) {
+  .collection-page .cellar-title .eyebrow, .collection-page .cellar-title > p:last-child { display: none; }
+  .collection-page .cellar-title h1 { font-size: 32px; margin: 4px 0 0; }
+  .collection-page .cellar-masthead { padding-bottom: 12px; }
+  .collection-page .reserve-note { margin-top: 12px; padding: 12px 0 0; gap: 12px; }
+  .collection-page .reserve-note-bottle { flex-basis: 34px; }
+  .collection-page .reserve-note-invitation { height: 44px; }
+  .collection-page .reserve-note-bottle .bottle-portrait { height: 56px; }
+  .collection-page .reserve-note .eyebrow, .collection-page .reserve-note-meta, .collection-page .reserve-location-disclosure { display: none; }
+  .collection-page .reserve-note-name { font-size: 17px; margin: 0 0 2px; -webkit-line-clamp: 1; }
+  .collection-page .reserve-note-actions button { min-height: 32px; }
+  .collection-page .reserve-totals { padding: 10px 0; margin-bottom: 14px; gap: 8px; }
+  .collection-page .reserve-totals strong { font-size: 22px; margin-bottom: 2px; }
+  .collection-page .collection-heading h2 { font-size: 26px; }
+  .collection-page .collection-toolbar { position: sticky; top: 0; z-index: 20; background: var(--paper); padding-block: 8px; margin-block: -8px 0; }
+  .collection-page { padding-top: 12px; padding-bottom: 88px; }
+}
+/* Phones: the sommelier becomes a small round button instead of a large figure over the controls. */
+@media (max-width: 760px) {
+  .sommelier-pet { width: 60px; height: 60px; border-radius: 50%; background: #fff8ef; border: 1px solid #dfc7bf; box-shadow: 0 6px 18px #48122130; overflow: hidden; }
+  .sommelier-pet-character { width: 56px; height: 66px; margin-top: 4px; filter: none; }
+  .sommelier-pet-label, .sommelier-pet-bubble { display: none; }
+}
+/* Phones: a smaller bottle in wine details and an action bar that stays in reach while reading. */
+@media (max-width: 760px) {
+  .wine-detail > .bottle-portrait { position: static; height: 150px; padding: 14px; }
+  .wine-detail .detail-actions { position: sticky; bottom: -24px; z-index: 2; margin: 20px -22px -24px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: #fffaf7; border-top: 1px solid var(--line); box-shadow: 0 -8px 18px #fffaf7; }
+  .wine-detail .detail-actions .flint-button { flex: 1 1 auto; justify-content: center; }
+}

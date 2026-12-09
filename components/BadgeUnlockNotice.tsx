@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowRight, Award, X } from 'lucide-react';
 import type { JournalBadgeAward } from '@/lib/journal-badges';
 import './badge-unlock-notice.css';
@@ -16,7 +17,7 @@ export default function BadgeUnlockNotice({ awards, locale, onDismiss }: { award
         <ul>{awards.slice(0, 4).map(award => <li key={award.badge.id}>{award.badge.family === 'essential' ? (pt ? 'Essencial' : 'Cellar essential') : (pt ? 'Descoberta' : 'Discovery')}<span aria-hidden="true"> · </span><strong>{award.badge.name[locale]}</strong></li>)}</ul>
         {awards.length > 4 && <p className="badge-unlock-more">{pt ? `E mais ${awards.length - 4} no seu diário.` : `Plus ${awards.length - 4} more in your journal.`}</p>}
       </div>
-      <a href="/cellar-journal#journal-badges" onClick={onDismiss}>{pt ? 'Ver minhas conquistas' : 'See my badges'}<ArrowRight size={14} /></a>
+      <Link href="/cellar-journal#journal-badges" onClick={onDismiss}>{pt ? 'Ver minhas conquistas' : 'See my badges'}<ArrowRight size={14} /></Link>
     </div>
     <button type="button" className="badge-unlock-close" onClick={onDismiss} aria-label={pt ? 'Fechar conquistas' : 'Dismiss badge notification'}><X size={17} /></button>
   </aside>;
