@@ -5,6 +5,7 @@ import type { Person, TastingInput, CellarStorage, FridgeInput } from '@/types/d
 import type { Wine, WineFormData } from '@/types/wine';
 import { readResponse } from '@/lib/client-api';
 import { sanitizeWinePayload } from '@/utils/sanitizeWine';
+import { applyShelfLevels, type ShelfLevel } from '@/lib/shelf-order';
 
 // Last loaded cellar per data source. Pages that switch with client-side navigation show this
 // at once and refresh it quietly in the background. Sign-out and cellar switches reload the page,
@@ -90,5 +91,13 @@ export function useWineInventory(dataSource: string) {
     setStorage({ fridges: result.fridges, locations: result.locations });
     setWines(result.wines);
   };
-  return { wines, people, storage, onSaveFridge: (input: FridgeInput) => mutateFridge('POST', input), onDeleteFridge: (id: string) => mutateFridge('DELETE', { id }), isOwner, onReview, onAddParticipants, onAddPerson, loading, error, onRetry: () => setRevision(value => value + 1), onAdd, onUpdate, onDelete, onConsume };
+  const onArrange = async (levels: ShelfLevel[]) => {
+    const previous = wines;
+    setWines(current => applyShelfLevels(current, levels));
+    try {
+      const response = await fetch(`/api/cellar/storage/arrangement?dataSource=${encodeURIComponent(dataSource)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ levels }) });
+      setWines((await readResponse<{ wines: Wine[] }>(response)).wines);
+    } catch (error) { setWines(previous); throw error; }
+  };
+  return { wines, people, storage, onArrange, onSaveFridge: (input: FridgeInput) => mutateFridge('POST', input), onDeleteFridge: (id: string) => mutateFridge('DELETE', { id }), isOwner, onReview, onAddParticipants, onAddPerson, loading, error, onRetry: () => setRevision(value => value + 1), onAdd, onUpdate, onDelete, onConsume };
 }

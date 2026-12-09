@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Edit3, Plus, Refrigerator, Trash2 } from 'lucide-react';
 import type { CellarFridge, CellarStorage, FridgeInput } from '@/types/database';
 import type { Wine } from '@/types/wine';
 import CellarDialog from './CellarDialog';
+import FridgeShelves from './FridgeShelves';
+import { moveOnShelf, type ShelfLevel } from '@/lib/shelf-order';
 
-export default function CellarStorageDialog({ storage, wines, locale, onSave, onDelete, onClose }: {
-  storage: CellarStorage; wines: Wine[]; locale: 'en' | 'pt'; onSave: (input: FridgeInput) => Promise<void>; onDelete: (id: string) => Promise<void>; onClose: () => void;
+export default function CellarStorageDialog({ storage, wines, locale, onSave, onDelete, onArrange, onClose }: {
+  storage: CellarStorage; wines: Wine[]; locale: 'en' | 'pt'; onSave: (input: FridgeInput) => Promise<void>; onDelete: (id: string) => Promise<void>; onArrange?: (levels: ShelfLevel[]) => Promise<void>; onClose: () => void;
 }) {
   const pt = locale === 'pt';
   const [editing, setEditing] = useState<FridgeInput | null>(null);
@@ -32,10 +34,22 @@ export default function CellarStorageDialog({ storage, wines, locale, onSave, on
     catch (error) { setError(error instanceof Error ? error.message : 'Unable to remove wine fridge.'); }
     finally { setPending(false); }
   }
+  // Saves run one at a time; a move made while one is saving waits for it.
+  const queue = useRef(Promise.resolve());
+  function move(wineId: string, toLabel: string, index: number) {
+    if (!onArrange) return;
+    const levels = moveOnShelf(wines, wineId, toLabel, index);
+    if (!levels.length) return;
+    setError('');
+    setNotice(pt ? 'Salvando a ordem…' : 'Saving the order…');
+    queue.current = queue.current.then(() => onArrange(levels))
+      .then(() => setNotice(pt ? 'Ordem salva.' : 'Order saved.'))
+      .catch(error => { setNotice(''); setError(error instanceof Error ? error.message : 'Unable to save the order.'); });
+  }
   return <CellarDialog title={pt ? 'Gerenciar adegas' : 'Manage wine fridges'} pending={pending} onClose={onClose}>
     <p className="eyebrow">{pt ? 'CADA GARRAFA EM SEU LUGAR' : 'A PLACE FOR EVERY BOTTLE'}</p>
     <h2>{pt ? 'Suas adegas.' : 'Your wine fridges.'}</h2>
-    <p className="dialog-description">{pt ? 'Dê um nome à adega e escolha seus níveis. Depois, basta selecionar onde guardar cada vinho.' : 'Name your fridge and set its levels. Every bottle gets a spot you can pick from the list.'}</p>
+    <p className="dialog-description">{pt ? 'Dê um nome à adega e escolha seus níveis. Passe o mouse ou toque numa garrafa para ver o vinho; arraste para reordenar ou mudar de nível.' : 'Name your fridge and set its levels. Hover or tap a bottle to see the wine; drag it to reorder or move it to another level.'}</p>
     {error && <p className="flint-alert" role="alert">{error}</p>}
     {notice && <p className="people-success" role="status">{notice}</p>}
     {editing ? <form className="drink-form fridge-editor" onSubmit={save}><fieldset disabled={pending}>
@@ -49,10 +63,7 @@ export default function CellarStorageDialog({ storage, wines, locale, onSave, on
         const occupied = wines.some(wine => levels.some(level => level.label === wine.location));
         return <section className="fridge-card" key={fridge.id}>
           <header><Refrigerator size={24} strokeWidth={1.4} /><div><h3>{fridge.name}</h3><p>{fridge.level_count} {pt ? 'níveis' : 'levels'} · L{fridge.first_level}–L{fridge.first_level + fridge.level_count - 1}</p></div><button type="button" className="icon-button" disabled={pending} aria-label={`${pt ? 'Editar' : 'Edit'} ${fridge.name}`} onClick={() => edit(fridge)}><Edit3 size={16} /></button></header>
-          <div className="fridge-shelves">{levels.map(level => {
-            const count = wines.filter(wine => wine.location === level.label && wine.status === 'in_cellar').reduce((sum, wine) => sum + wine.quantity, 0);
-            return <div className="fridge-shelf" key={level.label}><strong>L{level.level}</strong><span className="shelf-bottles" aria-hidden="true">{Array.from({ length: Math.min(count, 8) }, (_, i) => <i key={i} />)}</span><span>{count} {pt ? (count === 1 ? 'garrafa' : 'garrafas') : (count === 1 ? 'bottle' : 'bottles')}</span></div>;
-          })}</div>
+          <FridgeShelves levels={levels} wines={wines} pt={pt} disabled={pending || !onArrange} onMove={move} />
           <footer>{removing === fridge.id ? <><span>{pt ? 'Remover esta adega vazia?' : 'Remove this empty fridge?'}</span><button type="button" disabled={pending} onClick={() => remove(fridge.id)}>{pt ? 'Remover' : 'Remove'}</button><button type="button" disabled={pending} onClick={() => setRemoving(null)}>{pt ? 'Cancelar' : 'Cancel'}</button></> : <button type="button" disabled={pending || occupied} onClick={() => { setRemoving(fridge.id); setNotice(''); }} title={occupied ? (pt ? 'Mova todos os vinhos antes de remover a adega.' : 'Move all wines before removing this fridge.') : undefined}><Trash2 size={12} />{pt ? 'Remover adega vazia' : 'Remove empty fridge'}</button>}</footer>
         </section>;
       })}</div>

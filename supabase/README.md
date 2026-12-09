@@ -271,3 +271,10 @@ Deploy the updated app, then open **My palate**. Keep the existing server-only
 `OPENAI_API_KEY` in Vercel for chat and generated evening plans. No AI call is
 needed to view or edit the profile. See [the feature guide](../docs/my-palate.md)
 for privacy, scoring rules and limitations.
+
+## Bottle order in wine fridges
+
+Run [`migrations/20261209000000_wine_shelf_order.sql`](migrations/20261209000000_wine_shelf_order.sql)
+in **Supabase → SQL Editor**, once. It adds `wines.shelf_position`, which keeps the
+drag-and-drop order of wines on each fridge level. It is safe to rerun. Before it is
+applied, the fridge view still shows bottles (alphabetically) but cannot save a new order.

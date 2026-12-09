@@ -25,6 +25,8 @@ export type WineRow = {
   critic_ratings?: unknown;
   price: number | null;
   location: string;
+  // Optional until 20261209000000_wine_shelf_order.sql has been applied.
+  shelf_position?: number | null;
   quantity: number;
   technical_sheet_url: string | null;
   bottle_image_url: string | null;
